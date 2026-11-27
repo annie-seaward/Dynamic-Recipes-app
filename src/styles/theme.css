@@ -1,20 +1,74 @@
 /*
- * Base theme. Override any Diamond UI token here.
+ * Dark theme, based on https://diamond.etch.co/.
+ * Override any Diamond UI token here.
  * Token reference: https://diamond.etch.co/components/?path=/docs/docs-theming--docs
  */
 :root {
-  --dmd-theme-background: var(--dmd-color-white);
-  --dmd-theme-background-muted: var(--dmd-color-grey-100);
+  color-scheme: dark;
 
-  --dmd-theme-border-color: var(--dmd-color-grey-200);
-  --dmd-theme-border-color-hover: #1a0dab;
+  /* Palette */
+  --color-white: oklch(100% 0 0);
+  --color-gray: oklch(79.84% 0 0);
+  --color-blue-darkest: oklch(24.62% 0.0398 249.73);
+  --color-blue-darker: oklch(31.42% 0.038 249.12);
+  --color-blue-dark: oklch(37.93% 0.0365 248.81);
+  --color-blue-muted: oklch(78.44% 0.0307 248.22);
+  --color-blue: oklch(56.35% 0.2408 260.82);
+  --color-blue-light: oklch(73.8% 0.1354 260.19);
+  --color-blue-lightest: oklch(89.57% 0.0503 264.28);
+  --color-red: oklch(67.71% 0.2259 3.73);
+  --color-green: oklch(88.28% 0.2181 150.65);
 
-  --dmd-theme-color: var(--dmd-color-grey-900);
-  --dmd-theme-color-muted: var(--dmd-color-grey-700);
+  /* Typography */
+  --dmd-font-family: 'Nunito Sans', -apple-system, system-ui, BlinkMacSystemFont,
+    Roboto, Helvetica, Arial, sans-serif;
+  --dmd-font-size-h1: clamp(2rem, 10vw, 4rem);
 
-  --dmd-theme-heading-color: var(--dmd-theme-color);
+  /* Theme */
+  --dmd-theme-background: var(--color-blue-darkest);
+  --dmd-theme-background-muted: var(--color-blue-darker);
+
+  --dmd-theme-border-color: var(--color-blue-dark);
+  --dmd-theme-border-color-hover: var(--color-blue-light);
+
+  --dmd-theme-color: var(--color-blue-lightest);
+  --dmd-theme-color-muted: var(--color-blue-muted);
+
+  --dmd-theme-heading-color: var(--color-white);
   --dmd-theme-icon-color: var(--dmd-theme-color);
 
-  --dmd-theme-link-color: #1a0dab;
+  --dmd-theme-link-color: var(--color-blue-light);
   --dmd-theme-link-text-decoration: underline;
+
+  /* Validation */
+  --dmd-color-valid: var(--color-green);
+  --dmd-color-invalid: var(--color-red);
+
+  /* Buttons */
+  --dmd-button-primary-background: var(--color-blue);
+  --dmd-button-primary-background-hover: color-mix(
+    in oklch,
+    var(--color-blue),
+    var(--dmd-color-black) 10%
+  );
+  --dmd-button-primary-color: var(--color-white);
+  --dmd-button-primary-color-hover: var(--color-white);
+  --dmd-button-text-background-hover: var(--dmd-theme-background-muted);
+  --dmd-button-file-background: var(--dmd-theme-background-muted);
+
+  /* Inputs */
+  --dmd-input-border-color: var(--color-gray);
+  --dmd-input-border-color-hover: var(--color-blue);
+  --dmd-input-checked: var(--color-blue);
+}
+
+/* Faint white tint on cards (muted cards keep their own background) */
+dmd-card:not([muted]) {
+  background: oklch(100% 0 0 / 0.03);
+}
+
+/* Slightly lighter surface for alternating sections */
+.theme-medium {
+  --dmd-theme-background: var(--color-blue-darker);
+  --dmd-theme-background-muted: var(--color-blue-dark);
 }
