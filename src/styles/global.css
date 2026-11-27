@@ -1,0 +1,8 @@
+/* Diamond UI base CSS (normalize, tokens, base styles, CSS components) */
+@import '@etchteam/diamond-ui/diamond-ui.css';
+
+/* Optional demo themes: .dmd-theme-light / .dmd-theme-medium / .dmd-theme-dark */
+@import '@etchteam/diamond-ui/styles/themes.css';
+
+/* Project theme overrides */
+@import './theme.css';
