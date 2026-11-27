@@ -1,0 +1,36 @@
+---
+// Sidebar that will hold the recipe filters.
+---
+
+<aside class="filter-sidebar" aria-labelledby="filter-sidebar-title">
+  <dmd-card border radius muted>
+    <h2 id="filter-sidebar-title">Kitchen Sense</h2>
+    <slot>
+      <p><small>Filters coming soon.</small></p>
+    </slot>
+  </dmd-card>
+</aside>
+
+<style>
+  .filter-sidebar {
+    padding: var(--dmd-spacing);
+    padding-bottom: 0;
+  }
+
+  @media (width >= 768px) {
+    .filter-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding-bottom: var(--dmd-spacing);
+      box-sizing: border-box;
+    }
+
+    dmd-card {
+      display: block;
+      height: 100%;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+  }
+</style>

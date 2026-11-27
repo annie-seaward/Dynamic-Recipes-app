@@ -1,27 +1,48 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
-import RecipeCard from '../components/RecipeCard.astro';
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import RecipeCard from "../components/RecipeCard.astro";
+import FilterSidebar from "../components/FilterSidebar.astro";
 
-const recipes = (await getCollection('recipes')).sort((a, b) =>
+const recipes = (await getCollection("recipes")).sort((a, b) =>
   a.data.title.localeCompare(b.data.title),
 );
 ---
 
 <Layout>
-  <dmd-section>
-    <dmd-wrap size="xxl">
-      <h1>Dynamic Recipes</h1>
-      <p>{recipes.length} recipes</p>
-      <dmd-grid wrap="wrap">
-        {
-          recipes.map((recipe) => (
-            <dmd-grid-item fill small-mobile="12" small-tablet="6" small-desktop="4" large-desktop="3">
-              <RecipeCard recipe={recipe} />
-            </dmd-grid-item>
-          ))
-        }
-      </dmd-grid>
-    </dmd-wrap>
-  </dmd-section>
+  <div class="app-shell">
+    <FilterSidebar />
+    <main>
+      <dmd-section>
+        <dmd-wrap size="xxl">
+          <h1 class="dmd-sr-only">Kitchen Sense</h1>
+          <p class="dmd-text-align-right">{recipes.length} recipes</p>
+          <hr class="dmd-spacing-top-md dmd-spacing-bottom-md" />
+          <dmd-grid wrap="wrap">
+            {recipes.map((recipe) => (
+              <dmd-grid-item
+                fill
+                small-mobile="12"
+                tablet="6"
+                large-desktop="4"
+              >
+                <RecipeCard recipe={recipe} />
+              </dmd-grid-item>
+            ))}
+          </dmd-grid>
+        </dmd-wrap>
+      </dmd-section>
+    </main>
+  </div>
 </Layout>
+
+<style>
+  @media (width >= 768px) {
+    .app-shell {
+      display: grid;
+      grid-template-columns: 18rem minmax(0, 1fr);
+      align-items: start;
+      min-height: 100dvh;
+    }
+  }
+</style>
