@@ -1,12 +1,27 @@
 ---
+import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+
+const recipes = (await getCollection('recipes')).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title),
+);
 ---
 
 <Layout>
-  <dmd-grid>
-    <dmd-grid-item>
+  <dmd-section>
+    <dmd-wrap size="xxl">
       <h1>Dynamic Recipes</h1>
-      <dmd-button variant="primary"><button type="button">Diamond UI button</button></dmd-button>
-    </dmd-grid-item>
-  </dmd-grid>
+      <p>{recipes.length} recipes</p>
+      <dmd-grid wrap="wrap">
+        {
+          recipes.map((recipe) => (
+            <dmd-grid-item fill small-mobile="12" small-tablet="6" small-desktop="4" large-desktop="3">
+              <RecipeCard recipe={recipe} />
+            </dmd-grid-item>
+          ))
+        }
+      </dmd-grid>
+    </dmd-wrap>
+  </dmd-section>
 </Layout>
