@@ -48,16 +48,19 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
   form?.addEventListener('change', () => {
     const data = new FormData(form);
     const meal = data.get('meal');
-    const diets = data.getAll('diet').map(String);
+    // Every ticked checkbox, across all checkbox groups
+    const required = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')].map(
+      (input) => input.value,
+    );
     let shown = 0;
 
     items.forEach((item) => {
       const tags = item.dataset.tags?.split(' ') ?? [];
       // Meal type: any one
-      // Dietary requirements: must meet all selected
+      // Checkbox groups: must have all selected
       const match =
         (!meal || tags.includes(String(meal))) &&
-        diets.every((diet) => tags.includes(diet));
+        required.every((tag) => tags.includes(tag));
       item.hidden = !match;
       if (match) shown++;
     });

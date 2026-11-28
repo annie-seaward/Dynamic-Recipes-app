@@ -11,12 +11,42 @@ const mealTypes = [
   { value: 'dessert', label: 'Dessert' },
 ];
 
-const diets = [
-  { value: 'vegetarian', label: 'Vegetarian' },
-  { value: 'vegan', label: 'Vegan' },
-  { value: 'gluten-free', label: 'Gluten free' },
-  { value: 'dairy-free', label: 'Dairy free' },
-  { value: 'low-carb', label: 'Low carb' },
+// Checkbox groups. A recipe must have every ticked tag to show.
+const tagGroups = [
+  {
+    name: 'diet',
+    legend: 'Dietary requirements',
+    tags: [
+      { value: 'vegetarian', label: 'Vegetarian' },
+      { value: 'vegan', label: 'Vegan' },
+      { value: 'gluten-free', label: 'Gluten free' },
+      { value: 'dairy-free', label: 'Dairy free' },
+      { value: 'low-carb', label: 'Low carb' },
+    ],
+  },
+  {
+    name: 'effort',
+    legend: 'Time and effort',
+    tags: [
+      { value: 'quick-cook', label: 'Quick cook' },
+      { value: 'weeknight', label: 'Weeknight' },
+      { value: 'one-pot', label: 'One pot' },
+      { value: 'make-ahead', label: 'Make ahead' },
+      { value: 'pantry-staples', label: 'Pantry staples' },
+    ],
+  },
+  {
+    name: 'mood',
+    legend: 'Occasion and mood',
+    tags: [
+      { value: 'comfort', label: 'Comfort' },
+      { value: 'fresh', label: 'Fresh' },
+      { value: 'healthy', label: 'Healthy' },
+      { value: 'spicy', label: 'Spicy' },
+      { value: 'crowd-pleaser', label: 'Crowd pleaser' },
+      { value: 'kid-friendly', label: 'Kid friendly' },
+    ],
+  },
 ];
 ---
 
@@ -41,23 +71,25 @@ const diets = [
           }
         </dmd-grid>
       </fieldset>
-      <fieldset class="dmd-spacing-top-lg">
-        <legend class="dmd-text-font-heading dmd-spacing-bottom-sm">Dietary requirements</legend>
-        <dmd-grid wrap="wrap" gap="xs">
-          {
-            diets.map(({ value, label }) => (
-              <dmd-grid-item>
-                <Tag>
-                  <label>
-                    <input type="checkbox" name="diet" value={value} />
-                    {label}
-                  </label>
-                </Tag>
-              </dmd-grid-item>
-            ))
-          }
-        </dmd-grid>
-      </fieldset>
+      {
+        tagGroups.map(({ name, legend, tags }) => (
+          <fieldset class="dmd-spacing-top-lg">
+            <legend class="dmd-text-font-heading dmd-spacing-bottom-sm">{legend}</legend>
+            <dmd-grid wrap="wrap" gap="xs">
+              {tags.map(({ value, label }) => (
+                <dmd-grid-item>
+                  <Tag>
+                    <label>
+                      <input type="checkbox" name={name} value={value} />
+                      {label}
+                    </label>
+                  </Tag>
+                </dmd-grid-item>
+              ))}
+            </dmd-grid>
+          </fieldset>
+        ))
+      }
     </form>
   </dmd-card>
 </aside>
