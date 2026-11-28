@@ -2,12 +2,14 @@
 // Bar stuck to the bottom of the recipes column.
 // Whichever panel renders inside must give its heading id="bottom-bar-heading".
 import SetupPanel from './SetupPanel.astro';
+import SearchPanel from './SearchPanel.astro';
 ---
 
 <div class="bottom-bar">
   <section aria-labelledby="bottom-bar-heading">
     <dmd-card border radius muted>
-      <SetupPanel />
+      <!-- <SetupPanel /> -->
+       <SearchPanel />
     </dmd-card>
   </section>
 </div>
