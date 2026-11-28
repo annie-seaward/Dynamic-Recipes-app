@@ -114,6 +114,7 @@ const { class: className } = Astro.props;
         --_background: var(--dmd-button-background-disabled);
         --_border-color: var(--dmd-button-border-color-disabled);
         --_color: var(--dmd-button-color-disabled);
+        --_gap: 0;
         cursor: not-allowed;
       }
 
@@ -142,7 +143,7 @@ const { class: className } = Astro.props;
         transition: max-inline-size var(--dmd-transition);
       }
 
-      &:has(input[type='checkbox']:checked)::after {
+      &:has(input[type='checkbox']:checked:not(:disabled))::after {
         max-inline-size: var(--dmd-icon-size);
       }
     }
