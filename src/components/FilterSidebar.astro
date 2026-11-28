@@ -55,7 +55,7 @@ const tagGroups = [
     <p class="dmd-text-size-h2 dmd-text-font-heading">Kitchen Sense</p>
     <form id="filters" class="dmd-spacing-top-md">
       <fieldset>
-        <legend class="dmd-text-font-heading dmd-spacing-bottom-sm">Meal type <span class="legend-hint dmd-text-size-sm dmd-text-weight-body">Pick one</span></legend>
+        <legend class="dmd-text-font-heading dmd-spacing-bottom-sm">Meal type <span class="text-muted dmd-text-size-sm dmd-text-weight-body">Pick one</span></legend>
         <dmd-grid wrap="wrap" gap="xs">
           {
             mealTypes.map(({ value, label }) => (
@@ -95,21 +95,11 @@ const tagGroups = [
 </aside>
 
 <style>
-  /*
-   * Diamond makes legend a flex row; align text on one baseline and push the
-   * hint to the end. Legends shrink to fit their content, so stretch to full width.
-   */
   legend {
-    /* Diamond gives legends a thumb-sized min-height; drop it so tags sit close */
     --dmd-label-height: 0;
     align-items: baseline;
     justify-content: space-between;
     width: 100%;
-  }
-
-  /* Diamond has no text colour utility */
-  .legend-hint {
-    color: var(--dmd-theme-color-muted);
   }
 
   .filter-sidebar {
@@ -130,7 +120,6 @@ const tagGroups = [
       display: block;
       height: 100%;
       overflow-y: auto;
-      box-sizing: border-box;
     }
   }
 </style>

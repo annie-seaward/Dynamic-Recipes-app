@@ -1,0 +1,46 @@
+---
+// Free-text recipe search shown in the bottom bar.
+// UI only for now: submitting does nothing until search is wired up.
+---
+
+<form id="search" role="search">
+  <h2
+    id="bottom-bar-heading"
+    class="dmd-text-size-base dmd-text-font-heading"
+  >
+    What do you fancy?
+  </h2>
+  <p id="search-help" class="text-muted">
+    Describe a meal in your own words and we'll find recipes that fit.
+  </p>
+  <dmd-input-button-group class="dmd-spacing-top-md">
+    <dmd-input>
+      <input
+        id="search-query"
+        aria-labelledby="bottom-bar-heading"
+        aria-describedby="search-help"
+        name="query"
+        type="search"
+        placeholder="Something warm and veggie for a cold night"
+        autocomplete="off"
+      />
+    </dmd-input>
+    <dmd-button variant="primary">
+      <button type="submit">Search</button>
+    </dmd-button>
+  </dmd-input-button-group>
+</form>
+
+<script>
+  // Stop the page reloading until search is wired up.
+  document
+    .querySelector<HTMLFormElement>("#search")
+    ?.addEventListener("submit", (event) => event.preventDefault());
+</script>
+
+<style>
+  /* Diamond's input-button-group doesn't stretch the input */
+  dmd-input {
+    flex: 1;
+  }
+</style>

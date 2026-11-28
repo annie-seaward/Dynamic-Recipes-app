@@ -7,6 +7,11 @@
 /* Project theme overrides */
 @import './theme.css';
 
+/* Diamond has no text colour utility; muted text that follows the theme */
+.text-muted {
+  color: var(--dmd-theme-color-muted);
+}
+
 /* Diamond components set display (e.g. dmd-grid-item), which would beat the hidden attribute */
 /* Use to hide recipe cards that don't match the filters */
 [hidden] {
