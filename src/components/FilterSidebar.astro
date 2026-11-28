@@ -1,0 +1,136 @@
+---
+// Sidebar holding the recipe filters. The page listens for changes on #filters.
+import Tag from './Tag.astro';
+
+const mealTypes = [
+  { value: '', label: 'All' },
+  { value: 'breakfast', label: 'Breakfast' },
+  { value: 'lunch', label: 'Lunch' },
+  { value: 'dinner', label: 'Dinner' },
+  { value: 'snack', label: 'Snack' },
+  { value: 'dessert', label: 'Dessert' },
+];
+
+// Checkbox groups. A recipe must have every ticked tag to show.
+const tagGroups = [
+  {
+    name: 'diet',
+    legend: 'Dietary requirements',
+    tags: [
+      { value: 'vegetarian', label: 'Vegetarian' },
+      { value: 'vegan', label: 'Vegan' },
+      { value: 'gluten-free', label: 'Gluten free' },
+      { value: 'dairy-free', label: 'Dairy free' },
+      { value: 'low-carb', label: 'Low carb' },
+    ],
+  },
+  {
+    name: 'effort',
+    legend: 'Time and effort',
+    tags: [
+      { value: 'quick-cook', label: 'Quick cook' },
+      { value: 'weeknight', label: 'Weeknight' },
+      { value: 'one-pot', label: 'One pot' },
+      { value: 'make-ahead', label: 'Make ahead' },
+      { value: 'pantry-staples', label: 'Pantry staples' },
+    ],
+  },
+  {
+    name: 'mood',
+    legend: 'Occasion and mood',
+    tags: [
+      { value: 'comfort', label: 'Comfort' },
+      { value: 'fresh', label: 'Fresh' },
+      { value: 'healthy', label: 'Healthy' },
+      { value: 'spicy', label: 'Spicy' },
+      { value: 'crowd-pleaser', label: 'Crowd pleaser' },
+      { value: 'kid-friendly', label: 'Kid friendly' },
+    ],
+  },
+];
+---
+
+<aside class="filter-sidebar" aria-label="Filters">
+  <dmd-card border radius muted>
+    <p class="dmd-text-size-h2 dmd-text-font-heading">Kitchen Sense</p>
+    <form id="filters" class="dmd-spacing-top-md">
+      <fieldset>
+        <legend class="dmd-text-font-heading dmd-spacing-bottom-sm">Meal type <span class="legend-hint dmd-text-size-sm dmd-text-weight-body">Pick one</span></legend>
+        <dmd-grid wrap="wrap" gap="xs">
+          {
+            mealTypes.map(({ value, label }) => (
+              <dmd-grid-item>
+                <Tag>
+                  <label>
+                    <input type="radio" name="meal" value={value} checked={value === ''} />
+                    {label}
+                  </label>
+                </Tag>
+              </dmd-grid-item>
+            ))
+          }
+        </dmd-grid>
+      </fieldset>
+      {
+        tagGroups.map(({ name, legend, tags }) => (
+          <fieldset class="dmd-spacing-top-lg">
+            <legend class="dmd-text-font-heading dmd-spacing-bottom-sm">{legend}</legend>
+            <dmd-grid wrap="wrap" gap="xs">
+              {tags.map(({ value, label }) => (
+                <dmd-grid-item>
+                  <Tag>
+                    <label>
+                      <input type="checkbox" name={name} value={value} />
+                      {label}
+                    </label>
+                  </Tag>
+                </dmd-grid-item>
+              ))}
+            </dmd-grid>
+          </fieldset>
+        ))
+      }
+    </form>
+  </dmd-card>
+</aside>
+
+<style>
+  /*
+   * Diamond makes legend a flex row; align text on one baseline and push the
+   * hint to the end. Legends shrink to fit their content, so stretch to full width.
+   */
+  legend {
+    /* Diamond gives legends a thumb-sized min-height; drop it so tags sit close */
+    --dmd-label-height: 0;
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* Diamond has no text colour utility */
+  .legend-hint {
+    color: var(--dmd-theme-color-muted);
+  }
+
+  .filter-sidebar {
+    padding: var(--dmd-spacing);
+    padding-bottom: 0;
+  }
+
+  @media (width >= 768px) {
+    .filter-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      padding-bottom: var(--dmd-spacing);
+      box-sizing: border-box;
+    }
+
+    dmd-card {
+      display: block;
+      height: 100%;
+      overflow-y: auto;
+      box-sizing: border-box;
+    }
+  }
+</style>

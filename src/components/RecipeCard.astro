@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Tag from './Tag.astro';
+
+interface Props {
+  recipe: CollectionEntry<'recipes'>;
+}
+
+const { title, description, time, serves, tags } = Astro.props.recipe.data;
+
+const label = (tag: string) =>
+  tag.charAt(0).toUpperCase() + tag.slice(1).replace(/-/g, ' ');
+---
+
+<dmd-card border radius>
+  <dmd-grid direction="column">
+    <dmd-grid-item grow>
+      <h2 class="dmd-text-size-h3">{title}</h2>
+      <p>{description}</p>
+      <p><small>{time} min · Serves {serves}</small></p>
+    </dmd-grid-item>
+    <dmd-grid-item>
+      <dmd-grid wrap="wrap" gap="xs" role="list">
+        {
+          tags.map((tag) => (
+            <dmd-grid-item role="listitem">
+              <Tag class="dmd-spacing-bottom-xs">
+                <span>{label(tag)}</span>
+              </Tag>
+            </dmd-grid-item>
+          ))
+        }
+      </dmd-grid>
+    </dmd-grid-item>
+  </dmd-grid>
+</dmd-card>

@@ -1,12 +1,81 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import RecipeCard from "../components/RecipeCard.astro";
+import FilterSidebar from "../components/FilterSidebar.astro";
+
+const recipes = (await getCollection("recipes")).sort((a, b) =>
+  a.data.title.localeCompare(b.data.title),
+);
 ---
 
 <Layout>
-  <dmd-grid>
-    <dmd-grid-item>
-      <h1>Dynamic Recipes</h1>
-      <dmd-button variant="primary"><button type="button">Diamond UI button</button></dmd-button>
-    </dmd-grid-item>
-  </dmd-grid>
+  <div class="app-shell">
+    <FilterSidebar />
+    <main>
+      <dmd-section>
+        <dmd-wrap size="xxl">
+          <h1 class="dmd-sr-only">Kitchen Sense</h1>
+          <p class="dmd-text-align-right" id="recipe-count" aria-live="polite">
+            {recipes.length} recipes
+          </p>
+          <hr class="dmd-spacing-top-md dmd-spacing-bottom-md" />
+          <dmd-grid wrap="wrap">
+            {recipes.map((recipe) => (
+              <dmd-grid-item
+                fill
+                small-mobile="12"
+                tablet="6"
+                large-desktop="4"
+                data-tags={recipe.data.tags.join(' ')}
+              >
+                <RecipeCard recipe={recipe} />
+              </dmd-grid-item>
+            ))}
+          </dmd-grid>
+        </dmd-wrap>
+      </dmd-section>
+    </main>
+  </div>
 </Layout>
+
+<script>
+  // Show only recipes matching the selected filters in the sidebar.
+  const form = document.querySelector<HTMLFormElement>('#filters');
+  const count = document.querySelector('#recipe-count');
+  const items = document.querySelectorAll<HTMLElement>('[data-tags]');
+
+  form?.addEventListener('change', () => {
+    const data = new FormData(form);
+    const meal = data.get('meal');
+    // Every ticked checkbox, across all checkbox groups
+    const required = [...form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked')].map(
+      (input) => input.value,
+    );
+    let shown = 0;
+
+    items.forEach((item) => {
+      const tags = item.dataset.tags?.split(' ') ?? [];
+      // Meal type: any one
+      // Checkbox groups: must have all selected
+      const match =
+        (!meal || tags.includes(String(meal))) &&
+        required.every((tag) => tags.includes(tag));
+      item.hidden = !match;
+      if (match) shown++;
+    });
+
+    if (count) count.textContent = `${shown} ${shown === 1 ? 'recipe' : 'recipes'}`;
+  });
+</script>
+
+<style>
+  @media (width >= 768px) {
+    .app-shell {
+      display: grid;
+      grid-template-columns: 18rem minmax(0, 1fr);
+      align-items: start;
+      min-height: 100dvh;
+    }
+  }
+</style>

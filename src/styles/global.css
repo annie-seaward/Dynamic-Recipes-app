@@ -6,3 +6,9 @@
 
 /* Project theme overrides */
 @import './theme.css';
+
+/* Diamond components set display (e.g. dmd-grid-item), which would beat the hidden attribute */
+/* Use to hide recipe cards that don't match the filters */
+[hidden] {
+  display: none !important;
+}
