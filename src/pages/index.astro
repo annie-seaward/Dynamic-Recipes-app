@@ -21,7 +21,7 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
             {recipes.length} recipes
           </p>
           <hr class="dmd-spacing-top-md dmd-spacing-bottom-md" />
-          <dmd-grid wrap="wrap">
+          <dmd-grid id="recipes" wrap="wrap">
             {recipes.map((recipe) => (
               <dmd-grid-item
                 fill
@@ -77,6 +77,12 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
       display: grid;
       grid-template-columns: 18rem minmax(0, 1fr);
       align-items: start;
+      min-height: 100dvh;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
       min-height: 100dvh;
     }
   }

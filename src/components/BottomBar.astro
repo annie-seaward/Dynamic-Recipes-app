@@ -53,6 +53,8 @@ import SearchPanel from './SearchPanel.astro';
   .bottom-bar {
     position: sticky;
     bottom: 0;
+    /* Pushes the bar to the bottom when the parent is a tall flex column */
+    margin-top: auto;
     padding: var(--dmd-spacing);
     background: var(--dmd-theme-background);
     border-top: var(--dmd-border-width) var(--dmd-border-style) var(--dmd-theme-border-color);
