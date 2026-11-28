@@ -1,0 +1,86 @@
+---
+// Tells the user this page needs Chrome with the Decisions API turned on.
+// Always shown for now; not yet driven by feature detection.
+
+const links = ["chrome://flags/#decisions-api", "chrome://settings/ai"];
+---
+
+<dmd-grid wrap="nowrap">
+  <dmd-grid-item>
+    <dmd-icon variant="circle" label="" class="status-warning">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M12 4v10"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <circle cx="12" cy="19.5" r="2" fill="currentColor" />
+      </svg>
+    </dmd-icon>
+  </dmd-grid-item>
+  <dmd-grid-item grow shrink>
+    <h2
+      id="bottom-bar-heading"
+      class="dmd-text-size-base dmd-text-font-heading"
+    >
+      This app is a demo for on-device Chrome's Decisions API
+    </h2>
+    <p class="text-muted dmd-spacing-top-sm">
+      Set the flag to <strong>Enabled</strong> and relaunch Chrome. Then check
+      that the on-device AI setting is on.
+    </p>
+    {links.map((link) => (
+      <dmd-card border radius padding="xs" class="dmd-spacing-top-sm">
+        <dmd-grid gap="sm" wrap="nowrap" align-items="center">
+          <dmd-grid-item grow shrink class="link-text">
+            <code class="dmd-text-size-sm">{link}</code>
+          </dmd-grid-item>
+          <dmd-grid-item>
+            <dmd-button variant="secondary" size="sm">
+              <button
+                type="button"
+                data-copy={link}
+                aria-label={`Copy ${link}`}
+              >
+                Copy
+              </button>
+            </dmd-button>
+          </dmd-grid-item>
+        </dmd-grid>
+      </dmd-card>
+    ))}
+  </dmd-grid-item>
+</dmd-grid>
+
+<script>
+  // Copy a chrome:// address. Browsers block links to chrome:// pages, so users paste them.
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-copy]")
+    .forEach((button) => {
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy ?? "");
+          button.textContent = "Copied";
+        } catch {
+          button.textContent = "Copy failed";
+        }
+        setTimeout(() => (button.textContent = "Copy"), 3000);
+      });
+    });
+</script>
+
+<style>
+  .status-warning {
+    --dmd-theme-icon-color: var(--color-warning);
+  }
+
+  code {
+    overflow-wrap: anywhere;
+  }
+
+  /* Inset the link text from the card edge */
+  .link-text {
+    padding-inline-start: var(--dmd-spacing-md);
+  }
+</style>

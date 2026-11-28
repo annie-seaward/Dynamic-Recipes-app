@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import RecipeCard from "../components/RecipeCard.astro";
 import FilterSidebar from "../components/FilterSidebar.astro";
+import BottomBar from "../components/BottomBar.astro";
 
 const recipes = (await getCollection("recipes")).sort((a, b) =>
   a.data.title.localeCompare(b.data.title),
@@ -35,6 +36,7 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
           </dmd-grid>
         </dmd-wrap>
       </dmd-section>
+      <BottomBar />
     </main>
   </div>
 </Layout>
