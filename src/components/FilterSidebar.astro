@@ -91,6 +91,9 @@ const tagGroups = [
         ))
       }
     </form>
+    <p class="text-muted dmd-text-size-xs dmd-spacing-top-lg">
+      Made by <a href="https://github.com/annie-seaward" target="_blank" rel="noopener noreferrer">Annie</a>, with ❤️ &amp; ☕
+    </p>
   </dmd-card>
 </aside>
 
@@ -117,9 +120,15 @@ const tagGroups = [
     }
 
     dmd-card {
-      display: block;
+      display: flex;
+      flex-direction: column;
       height: 100%;
       overflow-y: auto;
+    }
+
+    /* Form fills spare height so the credit sits at the bottom of the card */
+    form {
+      flex-grow: 1;
     }
   }
 </style>
