@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Tag from './Tag.astro';
 
 interface Props {
   recipe: CollectionEntry<'recipes'>;
@@ -23,9 +24,9 @@ const label = (tag: string) =>
         {
           tags.map((tag) => (
             <dmd-grid-item role="listitem">
-              <dmd-card muted radius padding="xs">
-                <small>{label(tag)}</small>
-              </dmd-card>
+              <Tag class="dmd-spacing-bottom-xs">
+                <span>{label(tag)}</span>
+              </Tag>
             </dmd-grid-item>
           ))
         }

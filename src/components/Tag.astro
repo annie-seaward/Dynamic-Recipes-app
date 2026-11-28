@@ -1,0 +1,150 @@
+---
+/**
+ * Tag: compact chip for filtering, tagging or selection.
+ *
+ * Tag wraps and styles the markup you give it:
+ *
+ *   Read-only:
+ *   <Tag><span>Vegan</span></Tag>
+ *
+ *   Checkbox (pick any number; a cross shows when selected):
+ *   <Tag>
+ *     <label><input type="checkbox" name="tags" value="vegan" /> Vegan</label>
+ *   </Tag>
+ *
+ *   Radio (pick one per name):
+ *   <Tag>
+ *     <label><input type="radio" name="time" value="quick" /> Under 30 min</label>
+ *   </Tag>
+ *
+ * The input is visually hidden by Tag; the label shows its state.
+ */
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['tag', className]}>
+  <slot />
+</div>
+
+<style is:global>
+  /*
+   * Global because the children come from the parent component, which
+   * Astro's scoped styles can't reach. Everything is nested under .tag.
+   */
+  .tag {
+    /* Default: Diamond default button tokens (secondary matches muted cards) */
+    --_background: var(--dmd-button-background);
+    --_background-hover: var(--dmd-button-background-hover);
+    --_border-color: var(--dmd-button-border-color);
+    --_border-color-hover: var(--dmd-button-border-color-hover);
+    --_color: var(--dmd-button-color);
+    --_color-hover: var(--dmd-button-color-hover);
+    --_font-size: var(--dmd-font-size-sm);
+    --_gap: 0;
+    --_line-height: var(--dmd-button-line-height);
+    /* Diamond gives labels a thumb-sized min-height; match read-only tags instead */
+    --dmd-label-height: 0;
+    display: inline-block;
+
+    /* Selected: Diamond primary button tokens */
+    &:has(input:checked) {
+      --_background: var(--dmd-button-primary-background);
+      --_background-hover: var(--dmd-button-primary-background-hover);
+      --_border-color: var(--dmd-button-primary-border-color);
+      --_border-color-hover: var(--dmd-button-primary-border-color-hover);
+      --_color: var(--dmd-button-primary-color);
+      --_color-hover: var(--dmd-button-primary-color-hover);
+      --_gap: var(--dmd-spacing-xs);
+    }
+
+    & > :is(label, span) {
+      align-items: center;
+      background: var(--_background);
+      border: var(--dmd-border);
+      border-color: var(--_border-color);
+      border-radius: var(--dmd-radius-lg);
+      color: var(--_color);
+      display: inline-flex;
+      font-size: var(--_font-size);
+      font-weight: var(--dmd-button-font-weight);
+      gap: var(--_gap);
+      line-height: var(--_line-height);
+      padding-block: var(--dmd-spacing-xs);
+      padding-inline: var(--dmd-spacing-sm);
+      position: relative;
+      transition:
+        background var(--dmd-transition),
+        color var(--dmd-transition),
+        border-color var(--dmd-transition);
+    }
+
+    /* Read-only: Diamond secondary button tokens */
+    & > span {
+      --_background: var(--dmd-button-secondary-background);
+      --_border-color: var(--dmd-button-secondary-border-color);
+      --_color: var(--dmd-button-secondary-color);
+      --_font-size: var(--dmd-font-size-xs);
+      --_line-height: var(--dmd-font-line-height-sm);
+    }
+
+    /* Checkbox and radio */
+    & > label {
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+
+      @media (hover: hover) {
+        &:not(:has(input:disabled)):hover {
+          --_background: var(--_background-hover);
+          --_border-color: var(--_border-color-hover);
+          --_color: var(--_color-hover);
+        }
+      }
+
+      &:has(input:focus-visible) {
+        outline: auto;
+        outline-offset: var(--dmd-button-outline-offset);
+      }
+
+      &:has(input:disabled) {
+        --_background: var(--dmd-button-background-disabled);
+        --_border-color: var(--dmd-button-border-color-disabled);
+        --_color: var(--dmd-button-color-disabled);
+        cursor: not-allowed;
+      }
+
+      /* Hide the checkbox and radio circle */
+      & input {
+        border: 0;
+        clip: rect(0, 0, 0, 0);
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        padding: 0;
+        position: absolute;
+        width: 1px;
+      }
+
+      /* Cross slides in when a checkbox is selected */
+      &:has(input[type='checkbox'])::after {
+        background-color: currentColor;
+        block-size: var(--dmd-icon-size);
+        content: '';
+        flex-shrink: 0;
+        inline-size: var(--dmd-icon-size);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5.293 5.293a1 1 0 0 1 1.414 0L12 10.586l5.293-5.293a1 1 0 1 1 1.414 1.414L13.414 12l5.293 5.293a1 1 0 0 1-1.414 1.414L12 13.414l-5.293 5.293a1 1 0 0 1-1.414-1.414L10.586 12 5.293 6.707a1 1 0 0 1 0-1.414z'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+        max-inline-size: 0;
+        transition: max-inline-size var(--dmd-transition);
+      }
+
+      &:has(input[type='checkbox']:checked)::after {
+        max-inline-size: var(--dmd-icon-size);
+      }
+    }
+  }
+</style>

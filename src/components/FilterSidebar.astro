@@ -1,17 +1,85 @@
 ---
-// Sidebar that will hold the recipe filters.
+// Sidebar holding the recipe filters. The page listens for changes on #filters.
+import Tag from './Tag.astro';
+
+const mealTypes = [
+  { value: '', label: 'All' },
+  { value: 'breakfast', label: 'Breakfast' },
+  { value: 'lunch', label: 'Lunch' },
+  { value: 'dinner', label: 'Dinner' },
+  { value: 'snack', label: 'Snack' },
+  { value: 'dessert', label: 'Dessert' },
+];
+
+const diets = [
+  { value: 'vegetarian', label: 'Vegetarian' },
+  { value: 'vegan', label: 'Vegan' },
+  { value: 'gluten-free', label: 'Gluten free' },
+  { value: 'dairy-free', label: 'Dairy free' },
+  { value: 'low-carb', label: 'Low carb' },
+];
 ---
 
 <aside class="filter-sidebar" aria-label="Filters">
   <dmd-card border radius muted>
     <p class="dmd-text-size-h2 dmd-text-font-heading">Kitchen Sense</p>
-    <slot>
-      <p><small>Filters coming soon.</small></p>
-    </slot>
+    <form id="filters" class="dmd-spacing-top-md">
+      <fieldset>
+        <legend class="dmd-text-font-heading dmd-spacing-bottom-sm">Meal type <span class="legend-hint dmd-text-size-sm dmd-text-weight-body">Pick one</span></legend>
+        <dmd-grid wrap="wrap" gap="xs">
+          {
+            mealTypes.map(({ value, label }) => (
+              <dmd-grid-item>
+                <Tag>
+                  <label>
+                    <input type="radio" name="meal" value={value} checked={value === ''} />
+                    {label}
+                  </label>
+                </Tag>
+              </dmd-grid-item>
+            ))
+          }
+        </dmd-grid>
+      </fieldset>
+      <fieldset class="dmd-spacing-top-lg">
+        <legend class="dmd-text-font-heading dmd-spacing-bottom-sm">Dietary requirements</legend>
+        <dmd-grid wrap="wrap" gap="xs">
+          {
+            diets.map(({ value, label }) => (
+              <dmd-grid-item>
+                <Tag>
+                  <label>
+                    <input type="checkbox" name="diet" value={value} />
+                    {label}
+                  </label>
+                </Tag>
+              </dmd-grid-item>
+            ))
+          }
+        </dmd-grid>
+      </fieldset>
+    </form>
   </dmd-card>
 </aside>
 
 <style>
+  /*
+   * Diamond makes legend a flex row; align text on one baseline and push the
+   * hint to the end. Legends shrink to fit their content, so stretch to full width.
+   */
+  legend {
+    /* Diamond gives legends a thumb-sized min-height; drop it so tags sit close */
+    --dmd-label-height: 0;
+    align-items: baseline;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  /* Diamond has no text colour utility */
+  .legend-hint {
+    color: var(--dmd-theme-color-muted);
+  }
+
   .filter-sidebar {
     padding: var(--dmd-spacing);
     padding-bottom: 0;
