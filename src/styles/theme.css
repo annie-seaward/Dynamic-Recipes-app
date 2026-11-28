@@ -18,6 +18,7 @@
   --color-blue-lightest: oklch(89.57% 0.0503 264.28);
   --color-red: oklch(67.71% 0.2259 3.73);
   --color-green: oklch(88.28% 0.2181 150.65);
+  --color-amber: oklch(76.49% 0.1399 72.95);
 
   /* Typography */
   --dmd-font-family: 'Nunito Sans', -apple-system, system-ui, BlinkMacSystemFont,
@@ -43,6 +44,8 @@
   /* Validation */
   --dmd-color-valid: var(--color-green);
   --dmd-color-invalid: var(--color-red);
+  /* Diamond has no warning token */
+  --color-warning: var(--color-amber);
 
   /* Buttons */
   --dmd-button-primary-background: var(--color-blue);
