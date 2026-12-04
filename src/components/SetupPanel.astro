@@ -1,6 +1,6 @@
 ---
 // Tells the user this page needs Chrome with the Decisions API turned on.
-// Always shown for now; not yet driven by feature detection.
+// BottomBar shows this only when the API is missing or unavailable.
 
 const links = ["chrome://flags/#decisions-api", "chrome://settings/ai"];
 ---
@@ -21,7 +21,7 @@ const links = ["chrome://flags/#decisions-api", "chrome://settings/ai"];
   </dmd-grid-item>
   <dmd-grid-item grow shrink>
     <h2
-      id="bottom-bar-heading"
+      id="setup-heading"
       class="dmd-text-size-base dmd-text-font-heading"
     >
       This app is a demo for on-device Chrome's Decisions API

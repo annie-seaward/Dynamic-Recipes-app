@@ -1,0 +1,47 @@
+---
+// Loading placeholder shaped like RecipeCard. Text inside dmd-loading-text is
+// filler that sets the size of each pulsing block; it's hidden from users.
+---
+
+<dmd-card border radius aria-hidden="true">
+  <dmd-grid direction="column">
+    <dmd-grid-item grow>
+      <h2 class="dmd-text-size-h3">
+        <dmd-loading-text>Recipe title here</dmd-loading-text>
+      </h2>
+      <p>
+        <dmd-loading-text>
+          A short description of the recipe, roughly as long as a real one.
+        </dmd-loading-text>
+      </p>
+      <p><small><dmd-loading-text>25 min · Serves 4</dmd-loading-text></small></p>
+    </dmd-grid-item>
+    <dmd-grid-item>
+      <dmd-grid wrap="wrap" gap="xs">
+        {
+          ['Vegetarian', 'One pot', 'Comfort'].map((tag) => (
+            <dmd-grid-item>
+              <dmd-loading-text class="tag-skeleton dmd-spacing-bottom-xs">{tag}</dmd-loading-text>
+            </dmd-grid-item>
+          ))
+        }
+      </dmd-grid>
+    </dmd-grid-item>
+  </dmd-grid>
+</dmd-card>
+
+<script>
+  import '@etchteam/diamond-ui/content/LoadingText/LoadingText';
+  import '@etchteam/diamond-ui/composition/Enter/Enter';
+</script>
+
+<style>
+  /* Match the pill shape and size of a read-only Tag */
+  .tag-skeleton {
+    border-radius: var(--dmd-radius-lg);
+    font-size: var(--dmd-font-size-xs);
+    line-height: var(--dmd-font-line-height-sm);
+    padding-block: var(--dmd-spacing-xs);
+    padding-inline: var(--dmd-spacing-sm);
+  }
+</style>

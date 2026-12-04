@@ -1,23 +1,60 @@
 ---
 // Bar stuck to the bottom of the recipes column.
-// Whichever panel renders inside must give its heading id="bottom-bar-heading".
+// Shows search when Chrome's Decisions API is ready, or setup steps when it isn't.
+
 import SetupPanel from './SetupPanel.astro';
 import SearchPanel from './SearchPanel.astro';
 ---
 
 <div class="bottom-bar">
-  <section aria-labelledby="bottom-bar-heading">
+  <!-- Both start hidden; the script below reveals one once availability is known -->
+  <section id="setup-panel" aria-labelledby="setup-heading" hidden>
     <dmd-card border radius muted>
-      <!-- <SetupPanel /> -->
-       <SearchPanel />
+      <SetupPanel />
+    </dmd-card>
+  </section>
+  <section id="search-panel" aria-labelledby="search-heading" hidden>
+    <dmd-card border radius muted>
+      <SearchPanel />
     </dmd-card>
   </section>
 </div>
+
+<script>
+  // Chrome exposes window.DecisionModel when the #decisions-api flag is on.
+  // availability() returns "unavailable" when the on-device AI setting is off
+  // or the device can't run the model. "downloadable" and "downloading" still
+  // count as ready: Chrome fetches the model on first use.
+  type Availability = 'unavailable' | 'downloadable' | 'downloading' | 'available';
+
+  declare global {
+    interface Window {
+      DecisionModel?: { availability(options?: unknown): Promise<Availability> };
+    }
+  }
+
+  async function isDecisionsApiReady(): Promise<boolean> {
+    if (!window.DecisionModel) return false;
+    try {
+      return (await window.DecisionModel.availability()) !== 'unavailable';
+    } catch (error) {
+      // The API exists, so the flag is on. Search will surface any real error later.
+      console.warn('DecisionModel.availability() failed', error);
+      return true;
+    }
+  }
+
+  const ready = await isDecisionsApiReady();
+  document.querySelector('#search-panel')?.toggleAttribute('hidden', !ready);
+  document.querySelector('#setup-panel')?.toggleAttribute('hidden', ready);
+</script>
 
 <style>
   .bottom-bar {
     position: sticky;
     bottom: 0;
+    /* Pushes the bar to the bottom when the parent is a tall flex column */
+    margin-top: auto;
     padding: var(--dmd-spacing);
     background: var(--dmd-theme-background);
     border-top: var(--dmd-border-width) var(--dmd-border-style) var(--dmd-theme-border-color);

@@ -1,53 +1,7 @@
 ---
 // Sidebar holding the recipe filters. The page listens for changes on #filters.
 import Tag from './Tag.astro';
-
-const mealTypes = [
-  { value: '', label: 'All' },
-  { value: 'breakfast', label: 'Breakfast' },
-  { value: 'lunch', label: 'Lunch' },
-  { value: 'dinner', label: 'Dinner' },
-  { value: 'snack', label: 'Snack' },
-  { value: 'dessert', label: 'Dessert' },
-];
-
-// Checkbox groups. A recipe must have every ticked tag to show.
-const tagGroups = [
-  {
-    name: 'diet',
-    legend: 'Dietary requirements',
-    tags: [
-      { value: 'vegetarian', label: 'Vegetarian' },
-      { value: 'vegan', label: 'Vegan' },
-      { value: 'gluten-free', label: 'Gluten free' },
-      { value: 'dairy-free', label: 'Dairy free' },
-      { value: 'low-carb', label: 'Low carb' },
-    ],
-  },
-  {
-    name: 'effort',
-    legend: 'Time and effort',
-    tags: [
-      { value: 'quick-cook', label: 'Quick cook' },
-      { value: 'weeknight', label: 'Weeknight' },
-      { value: 'one-pot', label: 'One pot' },
-      { value: 'make-ahead', label: 'Make ahead' },
-      { value: 'pantry-staples', label: 'Pantry staples' },
-    ],
-  },
-  {
-    name: 'mood',
-    legend: 'Occasion and mood',
-    tags: [
-      { value: 'comfort', label: 'Comfort' },
-      { value: 'fresh', label: 'Fresh' },
-      { value: 'healthy', label: 'Healthy' },
-      { value: 'spicy', label: 'Spicy' },
-      { value: 'crowd-pleaser', label: 'Crowd pleaser' },
-      { value: 'kid-friendly', label: 'Kid friendly' },
-    ],
-  },
-];
+import { mealTypes, tagGroups } from '../data/filters';
 ---
 
 <aside class="filter-sidebar" aria-label="Filters">
@@ -91,6 +45,9 @@ const tagGroups = [
         ))
       }
     </form>
+    <p class="text-muted dmd-text-size-xs dmd-spacing-top-lg">
+      Made by <a href="https://github.com/annie-seaward" target="_blank" rel="noopener noreferrer">Annie</a>, with ❤️ &amp; ☕
+    </p>
   </dmd-card>
 </aside>
 
@@ -117,9 +74,15 @@ const tagGroups = [
     }
 
     dmd-card {
-      display: block;
+      display: flex;
+      flex-direction: column;
       height: 100%;
       overflow-y: auto;
+    }
+
+    /* Form fills spare height so the credit sits at the bottom of the card */
+    form {
+      flex-grow: 1;
     }
   }
 </style>
