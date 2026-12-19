@@ -2,7 +2,6 @@ export interface FilterOption {
   value: string;
   label: string;
   description: string;
-  phrase?: string;
 }
 
 export interface TagGroup {
@@ -36,9 +35,9 @@ export const tagGroups: TagGroup[] = [
     name: 'effort',
     legend: 'Time and effort',
     tags: [
-      { value: 'quick-cook', label: 'Quick cook', phrase: 'quick to make', description: 'Something quick and fast, ready in about 20 minutes, in a hurry' },
-      { value: 'weeknight', label: 'Weeknight', description: 'Easy, low effort after work on a busy day; a Monday to Friday evening, school night' },
-      { value: 'one-pot', label: 'One pot', description: 'Cooked in a single pan or tray, little washing up' },
+      { value: 'quick-cook', label: 'Quick cook', description: 'Something quick and fast, ready in about 20 minutes, in a hurry' },
+      { value: 'weeknight', label: 'Weeknight', description: 'Easy, low effort after work on a busy day; a weekday or Monday to Friday evening, school night' },
+      { value: 'one-pot', label: 'One pot', description: 'One-pot or one-pan, cooked in a single pan or tray, little washing up' },
       { value: 'make-ahead', label: 'Make ahead', description: 'Batch cook, meal prep, freezes or keeps well' },
       { value: 'pantry-staples', label: 'Pantry staples', description: 'Cupboard ingredients, tins, nothing fresh to buy' },
     ],
@@ -48,10 +47,10 @@ export const tagGroups: TagGroup[] = [
     legend: 'Occasion and mood',
     tags: [
       { value: 'comfort', label: 'Comfort', description: 'Warm, hearty, cosy food for a cold night' },
-      { value: 'fresh', label: 'Fresh', description: 'Light, zingy, summery, salads' },
+      { value: 'fresh', label: 'Fresh', description: 'Light, zingy, zesty, summery, fruit, salads' },
       { value: 'healthy', label: 'Healthy', description: 'Nutritious, natural, good for you' },
       { value: 'spicy', label: 'Spicy', description: 'Hot, chilli, fiery' },
-      { value: 'crowd-pleaser', label: 'Crowd pleaser', description: 'For guests, parties or feeding a group' },
+      { value: 'crowd-pleaser', label: 'Crowd pleaser', description: 'For guests, parties, entertaining or a big crowd' },
       { value: 'kid-friendly', label: 'Kid friendly', description: 'For children, kids, the whole family, fussy eaters' },
     ],
   },

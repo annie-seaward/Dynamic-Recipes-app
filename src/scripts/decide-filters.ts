@@ -4,7 +4,11 @@ import {
   type FilterOption,
   type TagGroup,
 } from "../data/filters";
-import { mealSettings, tagGroupSettings } from "../data/search-settings";
+import {
+  liftSettings,
+  mealSettings,
+  tagGroupSettings,
+} from "../data/search-settings";
 import type { FilterSelection } from "./decision-model-types";
 
 // --- Helper ---
@@ -34,16 +38,16 @@ export async function isDecisionsApiReady() {
 
 const ANY_MEAL = "any";
 const NO_MEAL_PICKED = "";
+const NO_TAG = "none";
 
 const englishText = [{ type: "text", languages: ["en"] }];
 
 function mealQuestion() {
-  return `Which meal does the person explicitly name? Answer "${ANY_MEAL}" unless they clearly say which meal it is for.`;
+  return `Which meal does the person name, such as breakfast, lunch, dinner, supper, a snack or dessert? Answer "${ANY_MEAL}" if they don't name a meal.`;
 }
 
-function tagQuestion(tag: FilterOption) {
-  const wording = tag.phrase ?? tag.label.toLowerCase();
-  return `Does the person ask for a recipe that is ${wording} (${tag.description})?`;
+function tagGroupQuestion(group: TagGroup) {
+  return `Which ${group.legend.toLowerCase()} does the person ask for? Answer "${NO_TAG}" unless they ask for one of these.`;
 }
 
 // --- Building the model schemas ---
@@ -61,13 +65,20 @@ function buildMealSchema() {
 }
 
 function buildTagGroupSchema(group: TagGroup) {
-  const questions = group.tags.map((tag) => ({
-    id: tag.value,
-    type: "boolean",
-    prompt: tagQuestion(tag),
-  }));
+  const options = [
+    ...group.tags.map((tag: FilterOption) => ({
+      label: tag.value,
+      description: `${tag.label}: ${tag.description}`,
+    })),
+    { label: NO_TAG, description: "None of these" },
+  ];
 
-  return { expectedInputs: englishText, questions };
+  return {
+    expectedInputs: englishText,
+    questions: [
+      { id: group.name, type: "choice", prompt: tagGroupQuestion(group), options },
+    ],
+  };
 }
 
 const schemas = [buildMealSchema(), ...tagGroups.map(buildTagGroupSchema)];
@@ -116,15 +127,26 @@ export async function decideFilters(
   models: any[],
   query: string,
 ): Promise<FilterSelection> {
-  const answers = await askAllModels(models, query);
+  const [answers, defaults] = await Promise.all([
+    askAllModels(models, query),
+    getDefaultScores(models),
+  ]);
+  return filtersFromAnswers(answers, defaults);
+}
 
-  const meal = pickMeal(answers.meal);
-  const tags = tagGroups.flatMap((group) => pickTagsForGroup(group, answers));
+export function filtersFromAnswers(
+  answers: any,
+  defaults: DefaultScores,
+): FilterSelection {
+  const meal = pickMeal(answers, defaults);
+  const tags = tagGroups.flatMap((group) =>
+    pickTagsForGroup(group, answers, defaults),
+  );
 
   return { meal, tags };
 }
 
-async function askAllModels(models: any[], query: string) {
+export async function askAllModels(models: any[], query: string) {
   const answersPerModel = await Promise.all(
     models.map((model) => model.decide(query)),
   );
@@ -136,58 +158,111 @@ async function askAllModels(models: any[], query: string) {
   return answers;
 }
 
+// --- Correcting for the model's favourite answers ---
+
+// The model leans towards some options whatever the query says (for example
+// low-carb and dessert). So once per session we ask it about a few queries
+// that name nothing, and remember each option's default score. An option
+// then counts by its "lift": how many times its default it scored.
+
+const QUERIES_THAT_NAME_NOTHING = [
+  "a recipe",
+  "what should I cook?",
+  "something to eat",
+];
+
+// Question id -> option label -> default score.
+export type DefaultScores = Record<string, Record<string, number>>;
+
+let defaultScoresPromise: Promise<DefaultScores> | undefined;
+
+export function getDefaultScores(models: any[]) {
+  if (defaultScoresPromise) return defaultScoresPromise;
+
+  defaultScoresPromise = Promise.all(
+    QUERIES_THAT_NAME_NOTHING.map((query) => askAllModels(models, query)),
+  ).then(averageScores);
+
+  defaultScoresPromise.catch(() => {
+    defaultScoresPromise = undefined;
+  });
+
+  return defaultScoresPromise;
+}
+
+function averageScores(answersPerQuery: any[]): DefaultScores {
+  const defaults: DefaultScores = {};
+
+  for (const answers of answersPerQuery) {
+    for (const [questionId, answer] of Object.entries<any>(answers)) {
+      defaults[questionId] ??= {};
+      for (const [label, score] of Object.entries<number>(answer.probabilities)) {
+        defaults[questionId][label] =
+          (defaults[questionId][label] ?? 0) + score / answersPerQuery.length;
+      }
+    }
+  }
+
+  return defaults;
+}
+
+export function scoreOptions(
+  answers: any,
+  defaults: DefaultScores,
+  questionId: string,
+  labels: string[],
+) {
+  const probabilities = answers[questionId]?.probabilities ?? {};
+
+  return labels.map((label) => {
+    const score: number = probabilities[label] ?? 0;
+    const defaultScore = defaults[questionId]?.[label] ?? 0;
+    const lift = score / Math.max(defaultScore, liftSettings.smallestDefault);
+    return { label, score, lift };
+  });
+}
+
+function isPicked(
+  option: { score: number; lift: number },
+  settings: { minimumScore: number; minimumLift: number },
+) {
+  const likely =
+    option.score >= settings.minimumScore && option.lift >= settings.minimumLift;
+  const certain =
+    option.score >= liftSettings.certainScore &&
+    option.lift >= liftSettings.certainMinimumLift;
+  return likely || certain;
+}
+
 // --- Picking the meal ---
 
-function pickMeal(answer: any) {
-  if (!answer) return NO_MEAL_PICKED;
-  if (answer.label === ANY_MEAL) return NO_MEAL_PICKED;
+function pickMeal(answers: any, defaults: DefaultScores) {
+  const meals = mealTypes.map((meal) => meal.value).filter(Boolean);
+  const scores = scoreOptions(answers, defaults, "meal", meals);
 
-  const probabilities: number[] = Object.values(answer.probabilities);
-  probabilities.sort((a, b) => b - a);
-  const best = probabilities[0] ?? 0;
-  const secondBest = probabilities[1] ?? 0;
+  const candidates = scores.filter((s) => isPicked(s, mealSettings));
+  candidates.sort((a, b) => b.lift - a.lift);
 
-  if (best - secondBest < mealSettings.mustBeatSecondPlaceBy) {
-    return NO_MEAL_PICKED;
-  }
-  return answer.label;
+  return candidates[0]?.label ?? NO_MEAL_PICKED;
 }
 
 // --- Picking the tags ---
 
-function pickTagsForGroup(group: TagGroup, answers: any) {
+function pickTagsForGroup(
+  group: TagGroup,
+  answers: any,
+  defaults: DefaultScores,
+) {
   const settings = tagGroupSettings[group.name];
   if (!settings) {
     throw new Error(`No search settings for tag group "${group.name}"`);
   }
 
-  const scores = group.tags.map((tag) => ({
-    tag: tag.value,
-    score: answers[tag.value]?.probabilities.true ?? 0,
-  }));
-  const groupAverage = average(scores.map((s) => s.score));
+  const tags = group.tags.map((tag) => tag.value);
+  const scores = scoreOptions(answers, defaults, group.name, tags);
 
-  const highEnough = scores.filter((s) => s.score >= settings.minimumScore);
-  const standOut = highEnough.filter(
-    (s) => s.score - groupAverage >= settings.mustBeatGroupAverageBy,
-  );
-  standOut.sort((a, b) => b.score - a.score);
-  const best = standOut.slice(0, settings.maximumTicked);
-  const pickedTags = best.map((s) => s.tag);
+  const candidates = scores.filter((s) => isPicked(s, settings));
+  candidates.sort((a, b) => b.lift - a.lift);
 
-  if (import.meta.env.DEV) {
-    console.groupCollapsed(
-      `Search: ${group.name} (average ${groupAverage.toFixed(2)})`,
-    );
-    console.table(
-      scores.map((s) => ({
-        tag: s.tag,
-        score: Number(s.score.toFixed(2)),
-        picked: pickedTags.includes(s.tag),
-      })),
-    );
-    console.groupEnd();
-  }
-
-  return pickedTags;
+  return candidates.slice(0, settings.maximumTicked).map((s) => s.label);
 }

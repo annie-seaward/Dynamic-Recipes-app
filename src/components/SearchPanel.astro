@@ -213,6 +213,13 @@
   });
 
   searchInput.addEventListener("input", clearMessage);
+
+  if (import.meta.env.DEV) {
+    (window as any).runSearchExamples = async () => {
+      const { runSearchExamples } = await import("../scripts/run-search-examples");
+      await runSearchExamples(await getModels());
+    };
+  }
 </script>
 
 <style>
