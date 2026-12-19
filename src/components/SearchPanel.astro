@@ -1,41 +1,227 @@
 ---
 // Free-text recipe search shown in the bottom bar.
-// UI only for now: submitting does nothing until search is wired up.
+// Chrome's on-device Decisions API picks the sidebar filters that fit the
+// request; the page's filter handler then narrows the list as usual.
 ---
 
 <form id="search" role="search">
-  <h2
-    id="search-heading"
-    class="dmd-text-size-base dmd-text-font-heading"
-  >
+  <h2 id="search-heading" class="dmd-text-size-base dmd-text-font-heading">
     What do you fancy?
   </h2>
   <p id="search-help" class="text-muted">
     Describe a meal in your own words and we'll find recipes that fit.
   </p>
-  <dmd-input-button-group class="dmd-spacing-top-md">
-    <dmd-input>
-      <input
-        id="search-query"
-        aria-labelledby="search-heading"
-        aria-describedby="search-help"
-        name="query"
-        type="search"
-        placeholder="Something warm and veggie for a cold night"
-        autocomplete="off"
-      />
-    </dmd-input>
-    <dmd-button variant="primary">
-      <button type="submit">Search</button>
-    </dmd-button>
-  </dmd-input-button-group>
+  <dmd-form-group class="dmd-spacing-top-md">
+    <dmd-input-button-group>
+      <dmd-input>
+        <input
+          id="search-query"
+          aria-labelledby="search-heading"
+          aria-describedby="search-help search-error"
+          name="query"
+          type="search"
+          placeholder="Something warm and veggie for a cold night"
+          autocomplete="off"
+        />
+      </dmd-input>
+      <dmd-button variant="primary">
+        <button type="submit">Search</button>
+      </dmd-button>
+    </dmd-input-button-group>
+    <dmd-help-text id="search-error" state="invalid" hidden></dmd-help-text>
+  </dmd-form-group>
 </form>
+<!-- Announces search progress and results. Kept outside the form and the
+     recipe list, which are aria-busy or hidden while the model works. -->
+<p id="search-status" class="dmd-sr-only" role="status"></p>
 
 <script>
-  // Stop the page reloading until search is wired up.
-  document
-    .querySelector<HTMLFormElement>("#search")
-    ?.addEventListener("submit", (event) => event.preventDefault());
+  import {
+    decideFilters,
+    getModels,
+    type FilterSelection,
+  } from "../scripts/decide-filters";
+
+  const search = document.querySelector<HTMLFormElement>("#search");
+  const query = document.querySelector<HTMLInputElement>("#search-query");
+  const field = query?.closest("dmd-input");
+  const button = search?.querySelector<HTMLButtonElement>(
+    'button[type="submit"]',
+  );
+  const filters = document.querySelector<HTMLFormElement>("#filters");
+  const recipes = document.querySelector<HTMLElement>("#recipes");
+  const skeletonTemplate =
+    document.querySelector<HTMLTemplateElement>("#recipes-skeleton");
+  const status = document.querySelector<HTMLElement>("#search-status");
+  const errorText = document.querySelector<HTMLElement>("#search-error");
+  const count = document.querySelector<HTMLElement>("#recipe-count");
+
+  const GENERIC_ERROR = "Search failed. Try again, or use the filters.";
+
+  /** Turn a model error into something the user can act on. */
+  function describeError(error: unknown): string {
+    if (!(error instanceof DOMException)) return GENERIC_ERROR;
+    switch (error.name) {
+      case "NotAllowedError":
+        return "Chrome didn't allow the AI model. Check on-device AI is turned on in Chrome's settings, then try again.";
+      case "NetworkError":
+        return "Couldn't download the AI model. Check your connection and try again.";
+      case "QuotaExceededError":
+        return "Not enough disk space to download the AI model. Free up some space and try again.";
+      case "NotSupportedError":
+        return "Chrome's AI model can't handle that request. Try rewording it, or use the filters.";
+      default:
+        return GENERIC_ERROR;
+    }
+  }
+
+  /** Show an error under the search box, or clear it with null. */
+  function setError(message: string | null) {
+    const invalid = message !== null;
+    if (errorText) {
+      errorText.textContent = message ?? "";
+      errorText.hidden = !invalid;
+      errorText.setAttribute("state", "invalid");
+    }
+    resetDownload();
+    if (invalid) {
+      field?.setAttribute("state", "invalid");
+      query?.setAttribute("aria-invalid", "true");
+    } else {
+      field?.removeAttribute("state");
+      query?.removeAttribute("aria-invalid");
+    }
+  }
+
+  // The first search may need Chrome to download the model. Its progress shows
+  // in the same slot under the search box as errors, without the invalid state.
+  // Chrome fires 0% then 100% even when the model is already on the device, so
+  // wait a moment before showing anything to avoid a flash.
+  const DOWNLOAD_SHOW_DELAY_MS = 500;
+  let downloadShown = false;
+  let downloadPercent = 0;
+  let downloadTimer: ReturnType<typeof setTimeout> | undefined;
+
+  function resetDownload() {
+    clearTimeout(downloadTimer);
+    downloadTimer = undefined;
+    downloadShown = false;
+  }
+
+  function showDownloadProgress() {
+    if (!errorText) return;
+    if (!downloadShown && status) {
+      // Announce once, not on every progress event.
+      status.textContent = "Downloading AI model…";
+    }
+    downloadShown = true;
+    errorText.removeAttribute("state");
+    errorText.textContent = `Downloading AI model… ${downloadPercent}%`;
+    errorText.hidden = false;
+  }
+
+  /** Show model download progress (0–1) under the search box, or clear it with null. */
+  function setDownloadProgress(loaded: number | null) {
+    if (!errorText) return;
+    // A finished download (anything that rounds to 100%) shows nothing.
+    if (loaded === null || loaded >= 0.995) {
+      if (downloadShown) {
+        errorText.textContent = "";
+        errorText.hidden = true;
+      }
+      resetDownload();
+      return;
+    }
+    downloadPercent = Math.round(loaded * 100);
+    if (downloadShown) {
+      showDownloadProgress();
+    } else if (downloadTimer === undefined) {
+      downloadTimer = setTimeout(showDownloadProgress, DOWNLOAD_SHOW_DELAY_MS);
+    }
+  }
+
+  // Clear the error once the user starts changing their request.
+  query?.addEventListener("input", () => setError(null));
+
+  let skeleton: Element | undefined;
+  let loading = false;
+
+  /** Lock the page while the model works: filters off, recipes swapped for a skeleton. */
+  function setLoading(value: boolean) {
+    loading = value;
+    recipes?.parentElement?.setAttribute("aria-busy", String(loading));
+
+    filters
+      ?.querySelectorAll("fieldset")
+      .forEach((fieldset) => (fieldset.disabled = loading));
+
+    if (recipes) recipes.hidden = loading;
+    skeleton?.remove();
+    skeleton = undefined;
+    if (loading && recipes && skeletonTemplate) {
+      // A fresh clone each time so the staggered entrance replays
+      skeleton = skeletonTemplate.content.firstElementChild?.cloneNode(
+        true,
+      ) as Element;
+      recipes.after(skeleton);
+    }
+
+    if (query) query.readOnly = loading;
+    if (button) {
+      // aria-disabled, not disabled: disabling the focused button would drop
+      // focus to <body>. The submit handler ignores presses while loading.
+      button.setAttribute("aria-disabled", String(loading));
+      button.textContent = loading ? "Thinking…" : "Search";
+    }
+  }
+
+  /** Tick the matching sidebar inputs, as if the user clicked them. */
+  function applyFilters({ meal, tags }: FilterSelection) {
+    if (!filters) return;
+    filters
+      .querySelectorAll<HTMLInputElement>('input[name="meal"]')
+      .forEach((input) => {
+        input.checked = input.value === meal;
+      });
+    filters
+      .querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
+      .forEach((input) => {
+        input.checked = tags.includes(input.value);
+      });
+    filters.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  search?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    // Enter in the read-only input or a press on the aria-disabled button
+    // still submits, so ignore it until the current search finishes.
+    if (loading) return;
+    const text = query?.value.trim();
+    if (!text) return;
+
+    setError(null);
+    setLoading(true);
+    if (status) status.textContent = "Searching recipes…";
+
+    try {
+      // Called before any await so Chrome sees the user gesture if it must download.
+      const models = await getModels(setDownloadProgress);
+      setDownloadProgress(null);
+      const selection = await decideFilters(models, text);
+      // The count's own live region is hidden right now, so it stays quiet
+      // and this status speaks the result instead.
+      applyFilters(selection);
+      if (status)
+        status.textContent = `Search done. ${count?.textContent?.trim() ?? ""} found.`;
+    } catch (error) {
+      console.error("Search failed", error);
+      const message = describeError(error);
+      setError(message);
+      if (status) status.textContent = message;
+    } finally {
+      setLoading(false);
+    }
+  });
 </script>
 
 <style>

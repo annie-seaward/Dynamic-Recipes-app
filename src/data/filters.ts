@@ -10,6 +10,8 @@ export interface FilterOption {
 export interface TagGroup {
   name: string;
   legend: string;
+  /** Hard needs (like diet): the search ticks these more readily and without a cap. */
+  strict?: boolean;
   tags: FilterOption[];
 }
 
@@ -28,6 +30,7 @@ export const tagGroups: TagGroup[] = [
   {
     name: 'diet',
     legend: 'Dietary requirements',
+    strict: true,
     tags: [
       { value: 'vegetarian', label: 'Vegetarian', description: 'No meat or fish; veggie' },
       { value: 'vegan', label: 'Vegan', description: 'Plant-based, no animal products at all' },

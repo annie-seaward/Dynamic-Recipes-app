@@ -21,28 +21,7 @@ import SearchPanel from './SearchPanel.astro';
 </div>
 
 <script>
-  // Chrome exposes window.DecisionModel when the #decisions-api flag is on.
-  // availability() returns "unavailable" when the on-device AI setting is off
-  // or the device can't run the model. "downloadable" and "downloading" still
-  // count as ready: Chrome fetches the model on first use.
-  type Availability = 'unavailable' | 'downloadable' | 'downloading' | 'available';
-
-  declare global {
-    interface Window {
-      DecisionModel?: { availability(options?: unknown): Promise<Availability> };
-    }
-  }
-
-  async function isDecisionsApiReady(): Promise<boolean> {
-    if (!window.DecisionModel) return false;
-    try {
-      return (await window.DecisionModel.availability()) !== 'unavailable';
-    } catch (error) {
-      // The API exists, so the flag is on. Search will surface any real error later.
-      console.warn('DecisionModel.availability() failed', error);
-      return true;
-    }
-  }
+  import { isDecisionsApiReady } from '../scripts/decide-filters';
 
   const ready = await isDecisionsApiReady();
   document.querySelector('#search-panel')?.toggleAttribute('hidden', !ready);
