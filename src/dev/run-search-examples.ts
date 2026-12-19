@@ -1,16 +1,22 @@
 import { mealTypes, tagGroups } from "../data/filters";
-import { searchExamples } from "../data/search-examples";
+import { searchExamples } from "./search-examples";
 import {
   askAllModels,
   filtersFromAnswers,
   getDefaultScores,
+  getModels,
   scoreOptions,
-} from "./decide-filters";
+} from "../scripts/decide-filters";
 
 // Dev only. Run `await runSearchExamples()` in the Chrome console after one
 // normal search has downloaded the models. Each score shows as
 // "label score xlift", highest lift first.
-export async function runSearchExamples(models: any[]) {
+export function installSearchExamples() {
+  (window as any).runSearchExamples = async () =>
+    runSearchExamples(await getModels());
+}
+
+async function runSearchExamples(models: any[]) {
   let passed = 0;
   const failedQueries: string[] = [];
   const defaults = await getDefaultScores(models);

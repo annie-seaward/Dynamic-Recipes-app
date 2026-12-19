@@ -11,12 +11,13 @@ A small recipe browser where you describe what you fancy in your own words, and 
 
 ## What it shows off
 
-You type something like *"Something warm and veggie for a cold night"*. The app doesn't do a keyword search. It asks Chrome's built-in model which of the sidebar filters fit the request, ticks them, and the recipe list narrows as though you had clicked them yourself.
+You type something like *"Something warm and veggie for a cold night"*. The app asks Chrome's built-in model which of the sidebar filters fit the request, ticks them, and the recipe list narrows as though you had clicked them yourself. The model picks up wishes you only imply: "warm" ticks Comfort, and "feed the kids" ticks Kid friendly.
 
 - **On-device AI.** The model runs locally in Chrome (`window.DecisionModel`). There's no server, no API key, and the query never leaves the browser.
-- **Structured answers, not generated text.** Each filter becomes a yes/no or multiple-choice question with a description to guide the model. The app reads back the probabilities and applies thresholds, so the result is always a valid set of filters and never made-up text.
+- **Structured answers, not generated text.** The meal and each filter group become a multiple-choice question, with a description of each option to guide the model. The app reads back the probabilities and applies thresholds, so the result is always a valid set of filters and never made-up text.
 - **Working within the API's limits.** Chrome allows at most 16 questions per model, so the app builds one model per filter group and asks them all in parallel ([src/scripts/decide-filters.ts](src/scripts/decide-filters.ts)).
-- **Tuned behaviour.** Hard needs like dietary requirements are ticked more readily than soft preferences like mood. Soft groups are capped at three tags, so a vague request doesn't filter everything out.
+- **Correcting the model's favourite answers.** The model leans towards some options whatever you type. So on the first search it also answers a few queries that ask for nothing, and the app judges each option by how far it beats that default score. See [Tuning search](#tuning-search).
+- **Words where a guess would hurt.** Dietary requirements are only ticked when the search names them (*vegan*, *plant-based*, *coeliac*…). A wrongly guessed diet tag would hide recipes the person can eat, so the model isn't asked about diet.
 - **Handling the rough edges.** The app checks whether the API is available and explains how to turn it on if it isn't. It shows download progress the first time Chrome fetches the model, and turns API errors into messages people can act on.
 
 The filters still work by hand. The AI search is a layer on top, not a replacement.
@@ -43,14 +44,33 @@ Built with [Astro](https://astro.build) and [Diamond UI](https://www.npmjs.com/p
 | `npm run preview` | Preview the build locally                     |
 | `npm run check`   | Type-check with `astro check` (runs in CI)    |
 
+## Tuning search
+
+The thresholds live in [src/data/search-settings.ts](src/data/search-settings.ts), and the option descriptions the model reads live in [src/data/filters.ts](src/data/filters.ts). Small changes to either can shift results in unexpected places, so check them against the example searches before and after.
+
+The examples are in [src/dev/search-examples.ts](src/dev/search-examples.ts). Each one lists the meals it accepts, the tags it must tick (`tags`), and tags that are fine either way (`alsoOk`). Any other ticked tag counts as a mistake.
+
+They need Chrome's on-device model, so they can't run in CI. To run them:
+
+1. Start the dev server with `npm run dev` and open it in Chrome with the Decisions API turned on.
+2. Do one search, so Chrome downloads the model.
+3. In the DevTools console, run `await runSearchExamples()`.
+
+Each example prints PASS or FAIL, the filters it ticked, and every option's score as `label score xlift`. The lift is how many times its default score the option got. An option is ticked when it reaches the group's `minimumScore` and `minimumLift`, or when its score is near certain (`certainScore`).
+
+The runner is only loaded by the dev server, so none of it ends up in the production build.
+
 ## Project structure
 
 ```text
 src/
 ├── content/recipes/       Recipes as Markdown files (content collection)
-├── data/filters.ts        Filter definitions, with descriptions the model reads
+├── data/
+│   ├── filters.ts         Filter definitions, with descriptions the model reads and diet words
+│   └── search-settings.ts Thresholds for ticking filters
 ├── scripts/
 │   └── decide-filters.ts  Turns a free-text query into filters with the Decisions API
+├── dev/                   Example searches and a console runner for tuning (dev server only)
 ├── components/            Sidebar, recipe cards, search and setup panels
 └── pages/index.astro      The single page
 ```
