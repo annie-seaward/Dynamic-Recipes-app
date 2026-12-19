@@ -2,11 +2,13 @@ export interface FilterOption {
   value: string;
   label: string;
   description: string;
+  words?: string[];
 }
 
 export interface TagGroup {
   name: string;
   legend: string;
+  pickBy: 'words' | 'model';
   tags: FilterOption[];
 }
 
@@ -23,17 +25,19 @@ export const tagGroups: TagGroup[] = [
   {
     name: 'diet',
     legend: 'Dietary requirements',
+    pickBy: 'words',
     tags: [
-      { value: 'vegetarian', label: 'Vegetarian', description: 'No meat or fish; veggie' },
-      { value: 'vegan', label: 'Vegan', description: 'Plant-based, no animal products at all' },
-      { value: 'gluten-free', label: 'Gluten free', description: 'No wheat, barley or rye; coeliac safe' },
-      { value: 'dairy-free', label: 'Dairy free', description: 'No milk, cheese, butter or cream; lactose free' },
-      { value: 'low-carb', label: 'Low carb', description: 'Little bread, pasta, rice or potato; keto' },
+      { value: 'vegetarian', label: 'Vegetarian', description: 'No meat or fish; veggie', words: ['vegetarian', 'veggie', 'meat-free', 'meatless', 'no meat'] },
+      { value: 'vegan', label: 'Vegan', description: 'Plant-based, no animal products at all', words: ['vegan', 'plant-based'] },
+      { value: 'gluten-free', label: 'Gluten free', description: 'No wheat, barley or rye; coeliac safe', words: ['gluten-free', 'no gluten', 'coeliac', 'celiac', 'wheat-free'] },
+      { value: 'dairy-free', label: 'Dairy free', description: 'No milk, cheese, butter or cream; lactose free', words: ['dairy-free', 'no dairy', 'lactose-free', 'lactose intolerant', 'milk-free'] },
+      { value: 'low-carb', label: 'Low carb', description: 'Little bread, pasta, rice or potato; keto', words: ['low-carb', 'keto', 'no carbs', 'carb-free'] },
     ],
   },
   {
     name: 'effort',
     legend: 'Time and effort',
+    pickBy: 'model',
     tags: [
       { value: 'quick-cook', label: 'Quick cook', description: 'Something quick and fast, ready in about 20 minutes, in a hurry' },
       { value: 'weeknight', label: 'Weeknight', description: 'Easy, low effort after work on a busy day; a weekday or Monday to Friday evening, school night' },
@@ -45,6 +49,7 @@ export const tagGroups: TagGroup[] = [
   {
     name: 'mood',
     legend: 'Occasion and mood',
+    pickBy: 'model',
     tags: [
       { value: 'comfort', label: 'Comfort', description: 'Warm, hearty, cosy food for a cold night' },
       { value: 'fresh', label: 'Fresh', description: 'Light, zingy, zesty, summery, fruit, salads' },

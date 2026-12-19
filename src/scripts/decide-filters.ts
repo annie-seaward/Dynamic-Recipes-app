@@ -81,7 +81,8 @@ function buildTagGroupSchema(group: TagGroup) {
   };
 }
 
-const schemas = [buildMealSchema(), ...tagGroups.map(buildTagGroupSchema)];
+const modelTagGroups = tagGroups.filter((group) => group.pickBy === "model");
+const schemas = [buildMealSchema(), ...modelTagGroups.map(buildTagGroupSchema)];
 
 // --- Creating the models ---
 
@@ -131,16 +132,19 @@ export async function decideFilters(
     askAllModels(models, query),
     getDefaultScores(models),
   ]);
-  return filtersFromAnswers(answers, defaults);
+  return filtersFromAnswers(query, answers, defaults);
 }
 
 export function filtersFromAnswers(
+  query: string,
   answers: any,
   defaults: DefaultScores,
 ): FilterSelection {
   const meal = pickMeal(answers, defaults);
   const tags = tagGroups.flatMap((group) =>
-    pickTagsForGroup(group, answers, defaults),
+    group.pickBy === "words"
+      ? pickTagsByWords(group, query)
+      : pickTagsForGroup(group, answers, defaults),
   );
 
   return { meal, tags };
@@ -265,4 +269,17 @@ function pickTagsForGroup(
   candidates.sort((a, b) => b.lift - a.lift);
 
   return candidates.slice(0, settings.maximumTicked).map((s) => s.label);
+}
+
+function pickTagsByWords(group: TagGroup, query: string) {
+  return group.tags
+    .filter((tag) => tag.words?.some((word) => wordPattern(word).test(query)))
+    .map((tag) => tag.value);
+}
+
+// "gluten-free" matches "gluten-free", "gluten free" and "glutenfree".
+function wordPattern(word: string) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const flexible = escaped.replace(/[\s-]+/g, "[\\s-]?");
+  return new RegExp(`\\b${flexible}\\b`, "i");
 }

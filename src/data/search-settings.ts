@@ -28,7 +28,6 @@ export const mealSettings: PickSettings = {
 };
 
 export const tagGroupSettings: Record<string, TagGroupSettings> = {
-  diet: { minimumScore: 0.1, minimumLift: 2, maximumTicked: 3 },
   effort: { minimumScore: 0.02, minimumLift: 2, maximumTicked: 2 },
-  mood: { minimumScore: 0.05, minimumLift: 2, maximumTicked: 2 },
+  mood: { minimumScore: 0.15, minimumLift: 2, maximumTicked: 2 },
 };
