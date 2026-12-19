@@ -2,8 +2,11 @@
 import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import RecipeCard from "../components/RecipeCard.astro";
+import RecipeCardSkeleton from "../components/RecipeCardSkeleton.astro";
+import RecipesEmpty from "../components/RecipesEmpty.astro";
 import FilterSidebar from "../components/FilterSidebar.astro";
 import BottomBar from "../components/BottomBar.astro";
+import { staggerDelay } from "../scripts/stagger";
 
 const recipes = (await getCollection("recipes")).sort((a, b) =>
   a.data.title.localeCompare(b.data.title),
@@ -17,23 +20,47 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
       <dmd-section>
         <dmd-wrap size="xxl">
           <h1 class="dmd-sr-only">Kitchen Sense</h1>
-          <p class="dmd-text-align-right" id="recipe-count" aria-live="polite">
-            {recipes.length} recipes
-          </p>
-          <hr class="dmd-spacing-top-md dmd-spacing-bottom-md" />
-          <dmd-grid wrap="wrap">
-            {recipes.map((recipe) => (
-              <dmd-grid-item
-                fill
-                small-mobile="12"
-                tablet="6"
-                large-desktop="4"
-                data-tags={recipe.data.tags.join(' ')}
-              >
-                <RecipeCard recipe={recipe} />
-              </dmd-grid-item>
-            ))}
-          </dmd-grid>
+          <div id="recipes">
+            <p class="dmd-text-align-right" id="recipe-count" aria-live="polite">
+              {recipes.length} recipes
+            </p>
+            <hr class="dmd-spacing-top-md dmd-spacing-bottom-md" />
+            <dmd-grid wrap="wrap">
+              {recipes.map((recipe, i) => (
+                <dmd-grid-item
+                  fill
+                  small-mobile="12"
+                  tablet="6"
+                  large-desktop="4"
+                  data-tags={recipe.data.tags.join(' ')}
+                >
+                  <dmd-enter type="fade-in-up" delay={staggerDelay(i)} fill>
+                    <RecipeCard recipe={recipe} />
+                  </dmd-enter>
+                </dmd-grid-item>
+              ))}
+            </dmd-grid>
+            <RecipesEmpty hidden={recipes.length > 0} />
+          </div>
+          <!-- Cloned in by the search while the on-device model works. A fresh
+               clone each time replays the staggered entrance. -->
+          <template id="recipes-skeleton">
+            <div aria-hidden="true">
+              <p class="dmd-text-align-right">
+                <dmd-loading-text>00 recipes</dmd-loading-text>
+              </p>
+              <hr class="dmd-spacing-top-md dmd-spacing-bottom-md" />
+              <dmd-grid wrap="wrap">
+                {[0, 1, 2, 3, 4, 5].map((i) => (
+                  <dmd-grid-item fill small-mobile="12" tablet="6" large-desktop="4">
+                    <dmd-enter type="fade-in-up" delay={staggerDelay(i)} fill>
+                      <RecipeCardSkeleton />
+                    </dmd-enter>
+                  </dmd-grid-item>
+                ))}
+              </dmd-grid>
+            </div>
+          </template>
         </dmd-wrap>
       </dmd-section>
       <BottomBar />
@@ -42,12 +69,22 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
 </Layout>
 
 <script>
+  import { staggerDelay } from '../scripts/stagger';
+
   // Show only recipes matching the selected filters in the sidebar.
   const form = document.querySelector<HTMLFormElement>('#filters');
   const count = document.querySelector('#recipe-count');
   const items = document.querySelectorAll<HTMLElement>('[data-tags]');
+  const empty = document.querySelector<HTMLElement>('#recipes-empty');
+  const recipes = document.querySelector<HTMLElement>('#recipes');
 
   form?.addEventListener('change', () => {
+    // The search hides the list while it works, so a change while hidden came
+    // from the search and the cards should replay their entrance when shown.
+    // A change while visible is the user using the sidebar: show cards
+    // instantly.
+    recipes?.toggleAttribute('data-no-enter', !recipes.hidden);
+
     const data = new FormData(form);
     const meal = data.get('meal');
     // Every ticked checkbox, across all checkbox groups
@@ -64,19 +101,36 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
         (!meal || tags.includes(String(meal))) &&
         required.every((tag) => tags.includes(tag));
       item.hidden = !match;
-      if (match) shown++;
+      if (match) {
+        // replay entrance animation for each item shown, in order
+        item.querySelector<HTMLElement>('dmd-enter')?.setAttribute('delay', staggerDelay(shown));
+        shown++;
+      }
     });
 
     if (count) count.textContent = `${shown} ${shown === 1 ? 'recipe' : 'recipes'}`;
+    if (empty) empty.hidden = shown > 0;
   });
 </script>
 
 <style>
+  /* opacity: 1 because dmd-enter starts at 0 and relies on the animation */
+  #recipes[data-no-enter] dmd-enter {
+    animation: none;
+    opacity: 1;
+  }
+
   @media (width >= 768px) {
     .app-shell {
       display: grid;
       grid-template-columns: 18rem minmax(0, 1fr);
       align-items: start;
+      min-height: 100dvh;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
       min-height: 100dvh;
     }
   }

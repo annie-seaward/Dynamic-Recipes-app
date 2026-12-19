@@ -1,0 +1,36 @@
+---
+// Shown in the recipe list when no recipes match the selected filters.
+// The page's filter handler toggles `hidden`; "Clear filters" resets the
+// sidebar filters.
+interface Props {
+  hidden?: boolean;
+}
+
+const { hidden = true } = Astro.props;
+---
+
+<div
+  id="recipes-empty"
+  class="dmd-text-align-center dmd-spacing-top-xl dmd-spacing-bottom-xl"
+  hidden={hidden}
+>
+  <h2 class="dmd-text-size-h3">0 recipes found</h2>
+  <p class="text-muted">Oh no! Nothing matches your current filters.</p>
+  <dmd-button variant="secondary" class="dmd-spacing-top-md">
+    <button type="button" id="clear-filters">
+      Clear filters
+    </button>
+  </dmd-button>
+</div>
+
+<script>
+  // Reset every filter to its default and re-run the filtering.
+  document.querySelector("#clear-filters")?.addEventListener("click", () => {
+    const form = document.querySelector<HTMLFormElement>("#filters");
+    if (!form) return;
+    form.reset();
+    form.dispatchEvent(new Event("change"));
+    // The button hides once recipes show, so move focus back to the filters.
+    form.querySelector<HTMLInputElement>("input")?.focus();
+  });
+</script>
