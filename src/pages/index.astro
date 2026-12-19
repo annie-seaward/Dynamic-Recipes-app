@@ -18,7 +18,7 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
     <FilterSidebar />
     <main>
       <dmd-section>
-        <dmd-wrap size="xxl">
+        <dmd-wrap>
           <h1 class="dmd-sr-only">Kitchen Sense</h1>
           <div id="recipes">
             <p class="dmd-text-align-right" id="recipe-count" aria-live="polite">
@@ -31,7 +31,7 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
                   fill
                   small-mobile="12"
                   tablet="6"
-                  large-desktop="4"
+                  small-desktop="4"
                   data-tags={recipe.data.tags.join(' ')}
                 >
                   <dmd-enter type="fade-in-up" delay={staggerDelay(i)} fill>
@@ -52,7 +52,7 @@ const recipes = (await getCollection("recipes")).sort((a, b) =>
               <hr class="dmd-spacing-top-md dmd-spacing-bottom-md" />
               <dmd-grid wrap="wrap">
                 {[0, 1, 2, 3, 4, 5].map((i) => (
-                  <dmd-grid-item fill small-mobile="12" tablet="6" large-desktop="4">
+                  <dmd-grid-item fill small-mobile="12" tablet="6" small-desktop="4">
                     <dmd-enter type="fade-in-up" delay={staggerDelay(i)} fill>
                       <RecipeCardSkeleton />
                     </dmd-enter>
